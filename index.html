@@ -3,51 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>칭찬지옥 🔥</title>
+    <title>칭찬지옥 🔥 - 킹받는 찬양 서비스</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap'); body { font-family: 'Jua', sans-serif; }</style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap');
+        body { 
+            font-family: 'Jua', sans-serif; 
+            background: radial-gradient(circle, #450a0a, #000000); 
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: screen;
+            margin: 0;
+            overflow: hidden;
+        }
+        .hell-card {
+            background: #000;
+            border: 4px solid #dc2626;
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.5);
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            text-align: center;
+        }
+        .hell-title {
+            font-family: 'Black Han Sans', sans-serif;
+            color: #ef4444;
+            text-shadow: 2px 2px 0px #450a0a, 0 0 15px #ff4500;
+        }
+        .burn-btn {
+            background: linear-gradient(to bottom, #ff4500, #b91c1c);
+            border-bottom: 5px solid #450a0a;
+            transition: 0.1s;
+        }
+        .burn-btn:active {
+            border-bottom: 0px;
+            transform: translateY(5px);
+        }
+    </style>
 </head>
-<body class="bg-orange-500 min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md text-center">
-        <h1 class="text-4xl mb-2 text-orange-600">🔥 칭찬지옥 🔥</h1>
-        <p class="text-gray-500 mb-6">어떤 망한 상황도 '갓생'으로 바꿔드림</p>
-        
-        <textarea id="uInput" class="w-full border-2 border-orange-200 rounded-xl p-4 mb-4 focus:outline-none focus:border-orange-500" rows="3" placeholder="예: 오늘 시험지 비 내림..."></textarea>
-        
-        <button onclick="callAI()" id="btn" class="w-full bg-orange-600 text-white py-4 rounded-xl text-xl hover:scale-105 transition-transform">칭찬 받기</button>
-        <div id="load" class="hidden mt-4 animate-spin text-3xl">🌀</div>
-        <div id="resBox" class="hidden mt-6 p-4 bg-orange-50 border-2 border-orange-500 rounded-xl text-left text-orange-900 italic"></div>
+<body class="min-h-screen">
+
+    <div class="hell-card">
+        <div class="text-6xl mb-2 animate-bounce">🔥</div>
+        <h1 class="hell-title text-5xl mb-1 italic">칭찬지옥</h1>
+        <p class="text-orange-500 text-sm mb-6 tracking-widest font-bold">자존감 떡상하지 않으면 못 나감</p>
+
+        <textarea id="uInput" 
+            class="w-full bg-zinc-900 border-2 border-red-900 p-4 mb-4 text-white focus:outline-none focus:border-orange-500 placeholder-zinc-700 resize-none" 
+            rows="3" 
+            placeholder="네 고통을 여기에 적어라..."></textarea>
+
+        <button onclick="callAI()" id="btn" class="burn-btn w-full py-4 text-2xl font-bold rounded-none">
+            칭찬 받기 (CLICK)
+        </button>
+
+        <div id="load" class="hidden mt-6 text-red-500 animate-pulse font-bold">
+            😈 지옥의 악마가 찬양 가사 쓰는 중...
+        </div>
+
+        <div id="resBox" class="hidden mt-6 p-5 bg-zinc-900 border-2 border-dashed border-red-600 text-left shadow-inner">
+            <p class="text-xs text-red-500 font-bold mb-1">[지옥의 최종 판결]</p>
+            <div id="resContent" class="text-orange-400 text-lg leading-relaxed"></div>
+        </div>
     </div>
 
     <script type="module">
         import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
 
-        // 중요: 본인의 API 키를 아래 따옴표 안에 넣으세요
-        const API_KEY = "AIzaSyAMCkcJ_xTLLJCCr7g2UR625yh7632AP6s";
+        // 방금 알려주신 새 키를 적용했습니다!
+        const API_KEY = "AIzaSyCO5D1GrRnkEzYjJT_SanTguHW6P4j15C8"; 
         const genAI = new GoogleGenerativeAI(API_KEY);
 
         window.callAI = async () => {
             const input = document.getElementById('uInput').value;
-            if(!input) return alert("내용을 입력해!");
+            if(!input) return alert("고통을 적어야 칭찬을 해주지!");
 
-            document.getElementById('btn').disabled = true;
-            document.getElementById('load').classList.remove('hidden');
-            document.getElementById('resBox').classList.add('hidden');
+            const btn = document.getElementById('btn');
+            const load = document.getElementById('load');
+            const resBox = document.getElementById('resBox');
+            const resContent = document.getElementById('resContent');
+
+            btn.disabled = true;
+            load.classList.remove('hidden');
+            resBox.classList.add('hidden');
 
             try {
+                // 모델 설정
                 const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-                const prompt = `너는 '칭찬지옥'이라는 앱의 AI야. 사용자가 비극적인 상황을 말하면, 아주 병맛이고 과장되게 긍정 가스라이팅을 해줘. 
-                예를 들어 '시험 망쳤어'라고 하면 '와! 정답만 피해가는 신의 손! 확률적으로 로또보다 어렵습니다!' 라고 답해. 
-                사용자의 입력: ${input}`;
+                
+                // 병맛 페르소나 주입
+                const prompt = `너는 '칭찬지옥'의 주인인 악마야. 사용자가 비극이나 사소한 실수를 말하면, 그걸 아주 킹받고 병맛나게 칭찬해줘야 해. 
+                규칙:
+                1. 반말과 존댓말을 섞어서 써라. (예: "야 너 미쳤냐? 대박이다!")
+                2. 비극을 '신의 축복'이나 '천재적 재능'으로 가스라이팅해라.
+                3. 문장 끝에 🔥, 😈 같은 이모지를 적절히 써라.
+                입력내용: ${input}`;
 
                 const result = await model.generateContent(prompt);
-                document.getElementById('resBox').innerText = result.response.text();
-                document.getElementById('resBox').classList.remove('hidden');
+                const response = await result.response;
+                resContent.innerText = response.text();
+                resBox.classList.remove('hidden');
             } catch (e) {
-                alert("에러 발생! 키가 맞는지 확인해봐.");
+                console.error(e);
+                alert("지옥 통신 장애! (새 키를 다시 확인해보거나 잠시 후 시도해줘)");
             } finally {
-                document.getElementById('btn').disabled = false;
-                document.getElementById('load').classList.add('hidden');
+                btn.disabled = false;
+                load.classList.add('hidden');
             }
         }
     </script>
