@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>칭찬지옥 🔥</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap'); body { font-family: 'Jua', sans-serif; }</style>
+</head>
+<body class="bg-orange-500 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md text-center">
+        <h1 class="text-4xl mb-2 text-orange-600">🔥 칭찬지옥 🔥</h1>
+        <p class="text-gray-500 mb-6">어떤 망한 상황도 '갓생'으로 바꿔드림</p>
+        
+        <textarea id="uInput" class="w-full border-2 border-orange-200 rounded-xl p-4 mb-4 focus:outline-none focus:border-orange-500" rows="3" placeholder="예: 오늘 시험지 비 내림..."></textarea>
+        
+        <button onclick="callAI()" id="btn" class="w-full bg-orange-600 text-white py-4 rounded-xl text-xl hover:scale-105 transition-transform">칭찬 받기</button>
+        <div id="load" class="hidden mt-4 animate-spin text-3xl">🌀</div>
+        <div id="resBox" class="hidden mt-6 p-4 bg-orange-50 border-2 border-orange-500 rounded-xl text-left text-orange-900 italic"></div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+        // 중요: 본인의 API 키를 아래 따옴표 안에 넣으세요
+        const API_KEY = "AIzaSyAMCkcJ_xTLLJCCr7g2UR625yh7632AP6s";
+        const genAI = new GoogleGenerativeAI(API_KEY);
+
+        window.callAI = async () => {
+            const input = document.getElementById('uInput').value;
+            if(!input) return alert("내용을 입력해!");
+
+            document.getElementById('btn').disabled = true;
+            document.getElementById('load').classList.remove('hidden');
+            document.getElementById('resBox').classList.add('hidden');
+
+            try {
+                const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+                const prompt = `너는 '칭찬지옥'이라는 앱의 AI야. 사용자가 비극적인 상황을 말하면, 아주 병맛이고 과장되게 긍정 가스라이팅을 해줘. 
+                예를 들어 '시험 망쳤어'라고 하면 '와! 정답만 피해가는 신의 손! 확률적으로 로또보다 어렵습니다!' 라고 답해. 
+                사용자의 입력: ${input}`;
+
+                const result = await model.generateContent(prompt);
+                document.getElementById('resBox').innerText = result.response.text();
+                document.getElementById('resBox').classList.remove('hidden');
+            } catch (e) {
+                alert("에러 발생! 키가 맞는지 확인해봐.");
+            } finally {
+                document.getElementById('btn').disabled = false;
+                document.getElementById('load').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
